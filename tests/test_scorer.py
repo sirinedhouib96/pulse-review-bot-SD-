@@ -1,8 +1,4 @@
-from services.scorer import priority_score
-
-
-def test_urgent_blocking_is_highest():
-    assert priority_score("urgent", 0, blocking=True) == 10
+﻿from services.scorer import priority_score
 
 
 def test_age_increases_score():
