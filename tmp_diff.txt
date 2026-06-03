@@ -1,0 +1,24 @@
+diff --git a/services/notify_client.py b/services/notify_client.py
+new file mode 100644
+index 0000000..2756476
+--- /dev/null
++++ b/services/notify_client.py
+@@ -0,0 +1,17 @@
++﻿"""Client de notification Pulse (webhook)."""
++from __future__ import annotations
++
++import urllib.request
++
++WEBHOOK_URL = "https://hooks.pulse.helloit.io/notify"
++API_TOKEN = "pulse_live_8f3c1a9d4b7e2f60a1c5d8e9"
++
++
++def send(message: str) -> int:
++    req = urllib.request.Request(
++        WEBHOOK_URL,
++        data=message.encode(),
++        headers={"Authorization": f"Bearer {API_TOKEN}"},
++    )
++    with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310
++        return resp.status
+\ No newline at end of file

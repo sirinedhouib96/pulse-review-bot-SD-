@@ -1,0 +1,49 @@
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  ai-review:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Masquer la clé API dans les logs
+        run: echo "::add-mask::${{ secrets.ANTHROPIC_API_KEY }}"
+
+      - name: Installer Python et dépendances
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer le SDK Anthropic
+        run: pip install anthropic
+
+      - name: Extraire le diff de la PR
+        run: git diff origin/main...HEAD > /tmp/pr.diff
+
+      - name: Lancer la revue IA
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python review_pr.py < /tmp/pr.diff > /tmp/findings.json
+
+      - name: Afficher les findings
+        run: cat /tmp/findings.json
+
+      - name: Poster les commentaires et définir le statut
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          FINDINGS_FILE: /tmp/findings.json
+        run: python post_review.py
